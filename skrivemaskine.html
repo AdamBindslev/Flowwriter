@@ -27,9 +27,12 @@
   <script src="vendor/purify.min.js"></script>
   <link rel="stylesheet" href="typewriter.css">
   <link rel="stylesheet" href="focus-timer.css">
+  <link rel="stylesheet" href="ui-modals.css">
+
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.counter.dev; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://nominatim.openstreetmap.org https://cdn.counter.dev https://counter.dev; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 
   <!-- Counter.dev Web Analytics -->
-  <script src="https://cdn.counter.dev/script.js" data-id="9d6fe738-e118-4e38-b9a6-bc8a0281391f" data-utcoffset="1"></script>
+  <script src="https://cdn.counter.dev/script.js" data-id="9d6fe738-e118-4e38-b9a6-bc8a0281391f" data-utcoffset="1" defer></script>
 </head>
 <body class="typewriter-body">
   <div class="desk-container">
@@ -41,7 +44,7 @@
           <div class="tw-logo-key"><i data-feather="edit-3"></i></div>
           <div class="tw-brand-info">
             <h1>FLOWSCRIBE <span class="tw-badge">SKRIVEMASKINE</span></h1>
-            <span class="tw-sub">Klassisk Mekanisk Tekstbehandler • v2.4.7</span>
+            <span class="tw-sub">Klassisk Mekanisk Tekstbehandler • v2.5.0</span>
           </div>
         </div>
 
@@ -57,25 +60,29 @@
 
           <div class="tw-v-divider"></div>
 
-          <button id="btnSoundToggle" class="tw-btn tw-btn-icon active" title="Mekanisk lyd slået til">
+          <button id="btnDocsDrawer" class="tw-btn tw-btn-icon" title="Åbn lokalt dokumentarkiv" aria-label="Åbn dokumentarkiv">
+            <i data-feather="folder"></i> <span>Dokumenter</span>
+          </button>
+
+          <button id="btnSoundToggle" class="tw-btn tw-btn-icon active" title="Mekanisk lyd slået til" aria-label="Slå mekanisk lyd til eller fra">
             <i data-feather="volume-2" id="soundIcon"></i> <span>Lyd</span>
           </button>
 
-          <button id="btnTypewriterScroll" class="tw-btn tw-btn-icon active" title="Centreret Skrivemaskine-rulning (Aktiv linje fastholdes på midten af skærmen)">
+          <button id="btnTypewriterScroll" class="tw-btn tw-btn-icon active" title="Centreret Skrivemaskine-rulning (Aktiv linje fastholdes på midten af skærmen)" aria-label="Skift midterlinje-rulning">
             <i data-feather="target" id="typewriterScrollIcon"></i> <span>Midterlinje</span>
           </button>
 
-          <button id="btnFullscreen" class="tw-btn tw-btn-icon" title="Fuldskærm (Alt+F eller ESC)">
+          <button id="btnFullscreen" class="tw-btn tw-btn-icon" title="Fuldskærm (Alt+F eller ESC)" aria-label="Skift fuldskærm">
             <i data-feather="maximize" id="fullscreenIcon"></i> <span>Fuldskærm</span>
           </button>
 
-          <button id="btnShortcuts" class="tw-btn tw-btn-icon" title="Tastatur-genveje (?)">
+          <button id="btnShortcuts" class="tw-btn tw-btn-icon" title="Tastatur-genveje (?)" aria-label="Vis tastatur-genveje">
             <i data-feather="help-circle"></i> <span>Hjælp</span>
           </button>
 
           <!-- Export Dropdown -->
           <div class="dropdown" id="exportDropdown">
-            <button id="btnExportMenu" class="tw-btn tw-btn-primary dropdown-toggle" title="Eksportmuligheder (Cmd+S / Cmd+P)">
+            <button id="btnExportMenu" class="tw-btn tw-btn-primary dropdown-toggle" title="Eksportmuligheder (Cmd+S / Cmd+P)" aria-haspopup="true" aria-expanded="false">
               <i data-feather="download"></i> Eksportér <i data-feather="chevron-down" class="chevron"></i>
             </button>
             <div class="dropdown-menu tw-dropdown-menu">
@@ -187,7 +194,13 @@
           <div class="margin-line"></div>
 
           <!-- Document Header Fields (Title & Categories) -->
-          <div class="paper-header-fields">
+          <div class="paper-header-fields" id="metaSection">
+            <div class="meta-mobile-bar">
+              <button type="button" id="btnMetaToggle" class="meta-toggle-btn" aria-expanded="true" aria-controls="metaGrid" title="Vis/skjul titel og metadata">
+                <i data-feather="chevron-up"></i> <span>Skjul felter</span>
+              </button>
+            </div>
+            <div id="metaGrid">
             <div class="tw-field-group">
               <label for="docTitle" class="tw-field-label">DOKUMENTTITEL:</label>
               <input type="text" id="docTitle" class="tw-input tw-title-input" placeholder="Indtast dokumenttitel..." autocomplete="off" />
@@ -203,6 +216,7 @@
                   <button class="tw-chip" id="chipNoteNo">+ Tags</button>
                 </div>
               </div>
+            </div>
             </div>
           </div>
 
@@ -240,7 +254,7 @@
         <span class="stat-sep">•</span>
         <span id="statReadTime" class="stat-badge">&lt; 1 min læsetid</span>
         <span class="stat-sep">•</span>
-        <span id="saveIndicator" class="tw-save-indicator">Gemt automatisk</span>
+        <span id="saveIndicator" class="tw-save-indicator" role="status" aria-live="polite">Gemt automatisk</span>
       </div>
 
       <div class="tw-footer-export">
@@ -255,10 +269,10 @@
   </div>
 
   <!-- Toast Notification -->
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- Keyboard Shortcuts Modal -->
-  <div class="modal-backdrop hidden" id="shortcutModal">
+  <div class="modal-backdrop hidden" id="shortcutModal" role="dialog" aria-modal="true" aria-label="Skrivemaskine Genveje">
     <div class="modal-card tw-modal-card">
       <div class="modal-header">
         <h3><i data-feather="command"></i> Skrivemaskine Genveje</h3>
@@ -322,6 +336,7 @@
 
   <!-- Flowscribe Core Modules -->
   <script src="js/core/storage.js"></script>
+  <script src="js/core/ui-modals.js"></script>
   <script src="js/core/stats.js"></script>
   <script src="js/core/markdown.js"></script>
   <script src="js/core/formatter.js"></script>

@@ -1740,3 +1740,51 @@ body.fullscreen-active .floating-exit-fs {
     break-inside: avoid;
   }
 }
+
+
+/* ==========================================================================
+   ACCESSIBILITY (:focus-visible) & COMPACT MOBILE METADATA (v2.5.0)
+   ========================================================================== */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+.meta-toggle-btn {
+  display: none;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-color, #334155);
+  background: var(--bg-tertiary, #1e293b);
+  color: var(--text-secondary, #94a3b8);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.meta-toggle-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (max-width: 768px) {
+  .meta-toggle-btn {
+    display: inline-flex;
+  }
+
+  .meta-section.meta-collapsed #metaGrid {
+    display: none;
+  }
+
+  .meta-section.meta-collapsed {
+    padding-top: 0.45rem;
+    padding-bottom: 0.45rem;
+  }
+}

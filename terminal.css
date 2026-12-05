@@ -1763,3 +1763,50 @@ kbd {
   }
 }
 
+
+
+/* ==========================================================================
+   ACCESSIBILITY (:focus-visible) & COMPACT MOBILE METADATA (v2.5.0)
+   ========================================================================== */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.meta-mobile-bar {
+  display: none;
+  justify-content: flex-end;
+  margin-bottom: 0.4rem;
+}
+
+.meta-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.55rem;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.meta-toggle-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (max-width: 768px) {
+  .meta-mobile-bar {
+    display: flex;
+  }
+
+  .term-fields.meta-collapsed #metaGrid {
+    display: none;
+  }
+}

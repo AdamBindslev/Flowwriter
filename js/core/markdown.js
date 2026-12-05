@@ -1,6 +1,6 @@
 /**
  * Flowscribe - Core Markdown Engine Module
- * Configures Marked, DOMPurify, Mermaid diagrams, and Turndown HTML-to-Markdown converter.
+ * Configures Marked, DOMPurify, and Mermaid diagrams.
  */
 
 (function () {
@@ -16,55 +16,24 @@
     });
   }
 
-  // Setup Turndown for HTML -> Markdown conversion
-  let turndownService = null;
-  function getTurndownService() {
-    if (!turndownService && window.TurndownService) {
-      turndownService = new window.TurndownService({
-        headingStyle: 'atx',
-        codeBlockStyle: 'fenced',
-        emDelimiter: '*',
-        strongDelimiter: '**',
-        bulletListMarker: '-'
-      });
-
-      turndownService.addRule('strikethrough', {
-        filter: ['del', 's', 'strike'],
-        replacement: function (content) {
-          return '~~' + content + '~~';
-        }
-      });
-
-      turndownService.addRule('tasklist', {
-        filter: function (node) {
-          return node.tagName === 'INPUT' && node.getAttribute('type') === 'checkbox';
-        },
-        replacement: function (content, node) {
-          return node.checked ? '[x] ' : '[ ] ';
-        }
-      });
-
-      turndownService.addRule('ignoreReturnSymbols', {
-        filter: function (node) {
-          return node.classList && node.classList.contains('return-symbol');
-        },
-        replacement: function () {
-          return '';
-        }
-      });
-    }
-    return turndownService;
+  function escapeHtmlFallback(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
   }
 
   /**
    * Convert Markdown string to sanitized HTML with return symbols
    */
   function parseToHtml(markdownText = '', options = { showReturnSymbols: true }) {
-    if (!window.marked) return markdownText;
+    if (!window.marked) return escapeHtmlFallback(markdownText);
 
     let rawHtml = marked.parse(markdownText || '');
 
-    if (options.showReturnSymbols) {
+    if (options && options.showReturnSymbols) {
       rawHtml = rawHtml.replace(/<br\s*\/?>/gi, '<span class="return-symbol br-symbol">↵</span><br>');
       rawHtml = rawHtml.replace(/<\/p>/gi, '<span class="return-symbol p-symbol">↵</span></p>');
     }
@@ -72,16 +41,8 @@
     if (window.DOMPurify) {
       return DOMPurify.sanitize(rawHtml);
     }
-    return rawHtml;
-  }
-
-  /**
-   * Convert HTML back to Markdown using Turndown
-   */
-  function htmlToMarkdown(htmlString = '') {
-    const service = getTurndownService();
-    if (!service) return htmlString;
-    return service.turndown(htmlString);
+    // Fail closed if DOMPurify is unavailable
+    return `<pre>${escapeHtmlFallback(markdownText || '')}</pre>`;
   }
 
   // Lazy-load Promise singleton for vendor/mermaid.min.js
@@ -169,10 +130,8 @@
 
   window.MDCore.Markdown = {
     parseToHtml,
-    htmlToMarkdown,
     renderMermaid,
     renderPreview,
-    loadMermaidScript,
-    getTurndownService
+    loadMermaidScript
   };
 })();

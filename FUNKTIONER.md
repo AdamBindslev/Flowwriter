@@ -1,6 +1,6 @@
 # 📄 Flowscribe — Funktions- & Funktionsbeskrivelse
 
-> **Flowscribe v2.4.7** — En moderne, distraktionsfri skriveplatform med tre unikke skrivemiljøer: Standard Markdown Editor, Mekanisk Skrivemaskine og Retro CRT Terminal. Fuldstændig offline-kompatibel (PWA), 100 % privatlivsbevidst og optimeret til fokuseret tekstproduktion.
+> **Flowscribe v2.5.0** — En moderne, distraktionsfri skriveplatform med tre unikke skrivemiljøer: Standard Markdown Editor, Mekanisk Skrivemaskine og Retro CRT Terminal. Fuldstændig offline-kompatibel (PWA), privatlivsbevidst og optimeret til fokuseret tekstproduktion.
 
 ---
 
@@ -24,7 +24,8 @@
 
 Flowscribe er skabt til forfattere, forskere, journalister, udviklere og studerende, der ønsker et roligt, æstetisk og uforstyrret skriverum uden abonnementer, dataindsamling eller unødig kompleksitet.
 
-- **100 % Lokal & Privat:** Alle tekster opbevares udelukkende på din egen enhed i browserens lokale hukommelse (`localStorage` / `sessionStorage`). Der sendes aldrig data til eksterne servere.
+- **100 % Lokal Tekstopbevaring:** Alle tekster og dit lokale dokumentarkiv opbevares udelukkende på din egen enhed i browserens lokale hukommelse (`localStorage` / `sessionStorage`). Dokumenter sendes aldrig til eksterne servere.
+- **Lokalt Dokumentarkiv:** Opret, søg, skift mellem og slet flere lokale kladder direkte fra sidepanelet **Dokumenter** på tværs af alle tre skrivemiljøer.
 - **Offline-først (PWA):** Fungerer fuldstændigt uden internetforbindelse via Service Worker og kan installeres som en selvstændig app på macOS, Windows, Linux, iPad/iOS og Android.
 - **Konsistent Arkitektur:** Dokumenter og kladder deles problemfrit på tværs af de tre skrivemiljøer.
 
@@ -146,9 +147,9 @@ Dokumentet kan eksporteres og overføres på flere måder via eksport-menuen:
 2. **Gem som PDF / Print (<kbd>⌘P</kbd> / <kbd>Ctrl+P</kbd>):**  
    Udskriver eller gemmer som PDF via browserens print-dialog. Flowscribe har et skræddersyet print-stylesheet, der fjerner al UI-støj, optimerer margener til A4 og sikrer pæne sideskift.
 3. **Download som HTML (`.html`):**  
-   Genererer en selvstændig, fuldt stylet HTML-fil klar til visning i enhver browser.
+   Genererer en selvstændig, fuldt stylet HTML-fil klar til visning i enhver browser — inklusiv indlejrede Mermaid-diagrammer (SVG).
 4. **Download som Ren Tekst (`.txt`):**  
-   Eksporterer som uformateret tekstfil.
+   Eksporterer som ren tekst uden Markdown-formateringstegn.
 5. **Kopiér til Udklipsholder:**  
    - Kopiér ren Markdown direkte til udklipsholderen.
    - Kopiér som formateret rig tekst (HTML) til indsættelse i Word, Google Docs, e-mails osv.
@@ -167,9 +168,10 @@ I bunden af skrivefladen viser statuslinjen altid opdateret statistik:
 
 ## 🔒 Offline-funktionalitet & Sikkerhed (PWA)
 
-- **Service Worker Caching:** Alle nødvendige scripts, ikoner, lyde og skrifttyper caches lokalt ved første indlæsning. Flowscribe fungerer 100 % uden netforbindelse.
-- **Automatisk Gemmefunktion (Auto-save):** Ændringer i titel, metadata og brødtekst gemmes løbende i browseren, så intet går tabt ved utilsigtet genindlæsning eller strømsvigt.
-- **XSS & Sikkerhed:** Alt indhold parses gennem `DOMPurify` for at sikre, at der ikke kan indsættes skadelig kode i forhåndsvisningen.
+- **Service Worker Caching:** Alle nødvendige scripts, ikoner og lyde caches lokalt ved første indlæsning, så skriveværktøjet fungerer fuldt ud offline (systemfonte bruges som fallback, hvis nettet er afbrudt).
+- **Automatisk Gemmefunktion (Auto-save) & Undo/Redo:** Ændringer i titel, metadata og brødtekst gemmes løbende i browseren, og værktøjslinjens formatering bevarer browserens native fortryd-historik (<kbd>⌘Z</kbd> / <kbd>Ctrl+Z</kbd>).
+- **XSS & Content Security Policy (CSP):** Alt Markdown-indhold parses gennem `DOMPurify` (fail-closed hvis utilgængelig), brugerbeskeder indsættes uden rå HTML, og en stram CSP tillader kun lokale ressourcer samt de eksplicit whitelisted eksterne tjenester: **Counter.dev** (cookiefri besøgsstatistik), **Google Fonts** (typografi) og **OpenStreetMap Nominatim** (kun hvis du aktivt klikker `+ Sted`).
+- **Tilgængelighed (A11y) & Mobil-komfort:** Fuld tastaturfokus-markering (`:focus-visible`), ARIA-etiketter og mulighed for at folde titel/metadata sammen på små skærme.
 
 ---
 

@@ -23,6 +23,31 @@
   };
 
   /**
+   * Replace a text range while preserving the browser's native Undo/Redo stack
+   */
+  function replaceRangePreservingUndo(textarea, replacement, start, end, selStart, selEnd) {
+    textarea.focus();
+    textarea.setSelectionRange(start, end);
+
+    let executed = false;
+    const beforeVal = textarea.value;
+    try {
+      if (typeof document.execCommand === 'function') {
+        executed = document.execCommand('insertText', false, replacement);
+      }
+    } catch (e) {
+      executed = false;
+    }
+
+    // Fallback if execCommand is unsupported or did not mutate the value
+    if (!executed && textarea.value === beforeVal && replacement !== beforeVal.slice(start, end)) {
+      textarea.setRangeText(replacement, start, end, 'end');
+    }
+
+    textarea.setSelectionRange(selStart, selEnd);
+  }
+
+  /**
    * Apply a formatting command to the selected text in a textarea
    */
   function applyFormat(command, textarea, onUpdate) {
@@ -238,9 +263,7 @@
         return;
     }
 
-    textarea.setRangeText(replacement, start, end, 'end');
-    textarea.setSelectionRange(selStart, selEnd);
-    textarea.focus();
+    replaceRangePreservingUndo(textarea, replacement, start, end, selStart, selEnd);
 
     if (typeof onUpdate === 'function') {
       onUpdate();
@@ -397,8 +420,7 @@
       const isEmptyListItem = (taskEmptyMatch || olEmptyMatch || ulEmptyMatch || quoteEmptyMatch) && afterCursor.trim() === '';
       if (isEmptyListItem) {
         e.preventDefault();
-        textarea.setRangeText('', lineStart, lineEnd, 'end');
-        textarea.setSelectionRange(lineStart, lineStart);
+        replaceRangePreservingUndo(textarea, '', lineStart, lineEnd, lineStart, lineStart);
         if (typeof onUpdate === 'function') onUpdate();
         return true;
       }
@@ -427,9 +449,8 @@
       if (nextPrefix !== null) {
         e.preventDefault();
         const insertion = '\n' + nextPrefix;
-        textarea.setRangeText(insertion, start, end, 'end');
         const newPos = start + insertion.length;
-        textarea.setSelectionRange(newPos, newPos);
+        replaceRangePreservingUndo(textarea, insertion, start, end, newPos, newPos);
         if (typeof onUpdate === 'function') onUpdate();
         return true;
       }
@@ -466,8 +487,11 @@
         });
 
         const replacement = newLines.join('\n');
-        textarea.setRangeText(replacement, lineStart, lineEnd, 'end');
-        textarea.setSelectionRange(
+        replaceRangePreservingUndo(
+          textarea,
+          replacement,
+          lineStart,
+          lineEnd,
           Math.max(lineStart, start - removedCharsFirstLine),
           Math.max(lineStart, end - totalRemoved)
         );
@@ -484,14 +508,12 @@
           const newLines = lines.map(line => '  ' + line);
           const replacement = newLines.join('\n');
 
-          textarea.setRangeText(replacement, lineStart, lineEnd, 'end');
-          textarea.setSelectionRange(start + 2, end + (lines.length * 2));
+          replaceRangePreservingUndo(textarea, replacement, lineStart, lineEnd, start + 2, end + (lines.length * 2));
           if (typeof onUpdate === 'function') onUpdate();
           return true;
         } else {
           // Single line / selection: insert 2 spaces
-          textarea.setRangeText('  ', start, end, 'end');
-          textarea.setSelectionRange(start + 2, start + 2);
+          replaceRangePreservingUndo(textarea, '  ', start, end, start + 2, start + 2);
           if (typeof onUpdate === 'function') onUpdate();
           return true;
         }

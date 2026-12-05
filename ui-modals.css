@@ -1,0 +1,444 @@
+/* ==========================================================================
+   FLOWSCRIBE SHARED MODALS & DOCUMENT ARCHIVE DRAWER (v2.5.0)
+   Theme-aware across Standard (Dark/Light), Skrivemaskine, and CRT Terminal
+   ========================================================================== */
+
+.fs-modal-backdrop,
+.fs-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(4px);
+  z-index: 9500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.fs-drawer-backdrop {
+  justify-content: flex-end;
+  padding: 0;
+}
+
+.fs-modal-backdrop.hidden,
+.fs-drawer-backdrop.hidden {
+  display: none !important;
+}
+
+.fs-modal-card {
+  width: 100%;
+  max-width: 440px;
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.fs-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #334155;
+}
+
+.fs-modal-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.fs-modal-close {
+  background: transparent;
+  border: 1px solid transparent;
+  color: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  opacity: 0.75;
+}
+
+.fs-modal-close:hover {
+  opacity: 1;
+  background: rgba(148, 163, 184, 0.15);
+}
+
+.fs-modal-body {
+  padding: 1.25rem;
+}
+
+.fs-modal-body p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: #cbd5e1;
+}
+
+.fs-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid #334155;
+  background: rgba(15, 23, 42, 0.35);
+}
+
+.fs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.fs-btn-sm {
+  padding: 0.38rem 0.75rem;
+  font-size: 0.82rem;
+}
+
+.fs-btn-secondary {
+  background: #334155;
+  color: #f8fafc;
+  border-color: #475569;
+}
+
+.fs-btn-secondary:hover {
+  background: #475569;
+}
+
+.fs-btn-primary {
+  background: #3b82f6;
+  color: #ffffff;
+}
+
+.fs-btn-primary:hover {
+  background: #2563eb;
+}
+
+.fs-btn-danger {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.fs-btn-danger:hover {
+  background: #b91c1c;
+}
+
+/* Slide-over Document Archive Drawer */
+.fs-drawer-panel {
+  width: 100%;
+  max-width: 400px;
+  height: 100%;
+  background: #0f172a;
+  color: #f8fafc;
+  border-left: 1px solid #334155;
+  box-shadow: -12px 0 36px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.fs-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.15rem;
+  border-bottom: 1px solid #1e293b;
+}
+
+.fs-drawer-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.fs-drawer-title-wrap h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.fs-docs-count {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: #1e293b;
+  color: #94a3b8;
+  border: 1px solid #334155;
+}
+
+.fs-drawer-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.fs-drawer-search {
+  padding: 0.75rem 1.15rem;
+  border-bottom: 1px solid #1e293b;
+}
+
+.fs-drawer-search input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #f8fafc;
+  font-size: 0.9rem;
+}
+
+.fs-docs-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.75rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.fs-docs-empty {
+  text-align: center;
+  color: #94a3b8;
+  font-size: 0.9rem;
+  margin-top: 2rem;
+}
+
+.fs-doc-item {
+  display: flex;
+  align-items: stretch;
+  gap: 0.4rem;
+  border: 1px solid #1e293b;
+  background: #1e293b;
+  border-radius: 10px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.fs-doc-item:hover {
+  border-color: #475569;
+}
+
+.fs-doc-item.active {
+  border-color: #3b82f6;
+  background: rgba(59, 130, 246, 0.14);
+}
+
+.fs-doc-select {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: inherit;
+  padding: 0.75rem 0.85rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.fs-doc-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.fs-doc-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fs-doc-active-badge {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  background: #3b82f6;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.fs-doc-meta {
+  font-size: 0.76rem;
+  color: #94a3b8;
+}
+
+.fs-doc-delete {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  padding: 0 0.75rem;
+  cursor: pointer;
+  font-size: 0.95rem;
+  border-radius: 0 10px 10px 0;
+}
+
+.fs-doc-delete:hover {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.12);
+}
+
+/* Focus-visible accessibility */
+.fs-modal-card :focus-visible,
+.fs-drawer-panel :focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+/* Standard Light Theme */
+html[data-theme="light"] .fs-modal-card,
+html[data-theme="light"] .fs-drawer-panel {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #e2e8f0;
+}
+
+html[data-theme="light"] .fs-modal-header,
+html[data-theme="light"] .fs-modal-footer,
+html[data-theme="light"] .fs-drawer-header,
+html[data-theme="light"] .fs-drawer-search {
+  border-color: #e2e8f0;
+}
+
+html[data-theme="light"] .fs-modal-footer {
+  background: #f8fafc;
+}
+
+html[data-theme="light"] .fs-modal-body p,
+html[data-theme="light"] .fs-doc-meta,
+html[data-theme="light"] .fs-docs-empty {
+  color: #475569;
+}
+
+html[data-theme="light"] .fs-btn-secondary {
+  background: #e2e8f0;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+html[data-theme="light"] .fs-drawer-search input,
+html[data-theme="light"] .fs-doc-item,
+html[data-theme="light"] .fs-docs-count {
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+html[data-theme="light"] .fs-doc-item.active {
+  background: rgba(37, 99, 235, 0.08);
+  border-color: #2563eb;
+}
+
+/* Typewriter (Skrivemaskine) Theme */
+body.typewriter-body .fs-modal-card,
+body.typewriter-body .fs-drawer-panel {
+  background: #f4efe6;
+  color: #2b2118;
+  border: 2px solid #8b7355;
+  font-family: 'Courier Prime', monospace;
+}
+
+body.typewriter-body .fs-modal-header,
+body.typewriter-body .fs-modal-footer,
+body.typewriter-body .fs-drawer-header,
+body.typewriter-body .fs-drawer-search {
+  border-color: #d6cbb8;
+}
+
+body.typewriter-body .fs-modal-footer {
+  background: #ebe3d5;
+}
+
+body.typewriter-body .fs-modal-body p,
+body.typewriter-body .fs-doc-meta {
+  color: #5c4b37;
+}
+
+body.typewriter-body .fs-drawer-search input,
+body.typewriter-body .fs-doc-item,
+body.typewriter-body .fs-docs-count {
+  background: #faf6ee;
+  color: #2b2118;
+  border-color: #c7b89e;
+}
+
+body.typewriter-body .fs-btn-primary,
+body.typewriter-body .fs-doc-active-badge {
+  background: #5c4033;
+  color: #faf6ee;
+}
+
+body.typewriter-body .fs-btn-secondary {
+  background: #e2d8c5;
+  color: #2b2118;
+  border-color: #c7b89e;
+}
+
+/* CRT Terminal Theme */
+body.terminal-body .fs-modal-card,
+body.terminal-body .fs-drawer-panel {
+  background: #061006;
+  color: #33ff66;
+  border: 1px solid #1f7a38;
+  font-family: 'Share Tech Mono', 'JetBrains Mono', monospace;
+  box-shadow: 0 0 24px rgba(51, 255, 102, 0.18);
+}
+
+body.terminal-body .fs-modal-header,
+body.terminal-body .fs-modal-footer,
+body.terminal-body .fs-drawer-header,
+body.terminal-body .fs-drawer-search {
+  border-color: #14532d;
+  background: #040b04;
+}
+
+body.terminal-body .fs-modal-body p,
+body.terminal-body .fs-doc-meta,
+body.terminal-body .fs-docs-empty {
+  color: #6ee7b7;
+}
+
+body.terminal-body .fs-drawer-search input,
+body.terminal-body .fs-doc-item,
+body.terminal-body .fs-docs-count {
+  background: #0a180a;
+  color: #33ff66;
+  border-color: #1f7a38;
+}
+
+body.terminal-body .fs-doc-item.active {
+  background: rgba(51, 255, 102, 0.12);
+  border-color: #33ff66;
+}
+
+body.terminal-body .fs-btn-primary,
+body.terminal-body .fs-doc-active-badge {
+  background: #16a34a;
+  color: #041204;
+}
+
+body.terminal-body .fs-btn-secondary {
+  background: #0f2915;
+  color: #33ff66;
+  border-color: #1f7a38;
+}

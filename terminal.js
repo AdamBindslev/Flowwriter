@@ -420,12 +420,14 @@ document.addEventListener('DOMContentLoaded', () => {
   updateClock();
 
   // Toast
+  let toastTimer = null;
   function showToast(msg) {
     const toastMsg = document.getElementById('toastMsg');
-    if (toastMsg) toastMsg.textContent = msg;
+    if (toastMsg) toastMsg.textContent = String(msg || '');
     if (toast) {
       toast.classList.remove('hidden');
-      setTimeout(() => {
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
         toast.classList.add('hidden');
       }, 2800);
     }
@@ -619,11 +621,13 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnExportMenu && exportDropdown) {
     btnExportMenu.addEventListener('click', (e) => {
       e.stopPropagation();
-      exportDropdown.classList.toggle('open');
+      const isOpen = exportDropdown.classList.toggle('open');
+      btnExportMenu.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     });
 
     document.addEventListener('click', () => {
       exportDropdown.classList.remove('open');
+      btnExportMenu.setAttribute('aria-expanded', 'false');
     });
   }
 
@@ -645,10 +649,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (btnExportHtml) {
-    btnExportHtml.addEventListener('click', () => {
+    btnExportHtml.addEventListener('click', async () => {
       if (exportDropdown) exportDropdown.classList.remove('open');
+      if (btnExportMenu) btnExportMenu.setAttribute('aria-expanded', 'false');
       if (Export) {
-        const filename = Export.exportHtml(docTitleInput.value, docCategoriesInput.value, editorTextarea.value, true);
+        const filename = await Export.exportHtml(docTitleInput.value, docCategoriesInput.value, editorTextarea.value, true);
         showToast(`HTML-fil gemt som: ${filename}`);
       }
     });
@@ -700,8 +705,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Clear Action
   if (btnClear) {
-    btnClear.addEventListener('click', () => {
-      if (confirm('Er du sikker på, at du vil rydde skærmen?')) {
+    btnClear.addEventListener('click', async () => {
+      const confirmed = window.MDCore && window.MDCore.UI
+        ? await window.MDCore.UI.showConfirm({
+            title: 'RYD SKÆRM',
+            message: 'Er du sikker på, at du vil rydde skærmen og nulstille det aktive dokument?',
+            confirmLabel: 'RYD SKÆRM',
+            cancelLabel: 'ANNULLER',
+            danger: true
+          })
+        : false;
+      if (confirmed) {
         docTitleInput.value = '';
         docCategoriesInput.value = '';
         editorTextarea.value = '';
@@ -709,6 +723,58 @@ document.addEventListener('DOMContentLoaded', () => {
         renderPreview();
         showToast('Skærm ryddet');
       }
+    });
+  }
+
+  const btnCloseShortcutFooter = document.getElementById('btnCloseShortcutFooter');
+  if (btnCloseShortcutFooter && shortcutModal) {
+    btnCloseShortcutFooter.addEventListener('click', () => shortcutModal.classList.add('hidden'));
+  }
+
+  // Local Document Archive Drawer & Collapsible Mobile Metadata
+  if (window.MDCore && window.MDCore.UI) {
+    window.MDCore.UI.initDocumentsDrawer({
+      triggerBtnId: 'btnDocsDrawer',
+      getFields: () => ({
+        title: docTitleInput ? docTitleInput.value : '',
+        categories: docCategoriesInput ? docCategoriesInput.value : '',
+        body: editorTextarea ? editorTextarea.value : ''
+      }),
+      setFields: (doc) => {
+        if (docTitleInput) docTitleInput.value = doc.title || '';
+        if (docCategoriesInput) docCategoriesInput.value = doc.categories || '';
+        if (editorTextarea) editorTextarea.value = doc.body || '';
+      },
+      onDocumentChanged: () => {
+        renderPreview();
+        updateToolbarStates();
+      },
+      showToast: (msg) => showToast(msg)
+    });
+  }
+
+  const metaSection = document.getElementById('metaSection');
+  const btnMetaToggle = document.getElementById('btnMetaToggle');
+  const META_COLLAPSED_KEY = 'md_writer_meta_collapsed';
+  function applyMetaCollapsed(collapsed) {
+    if (!metaSection || !btnMetaToggle) return;
+    metaSection.classList.toggle('meta-collapsed', collapsed);
+    btnMetaToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    const labelSpan = btnMetaToggle.querySelector('span');
+    if (labelSpan) labelSpan.textContent = collapsed ? 'Vis titel/metadata' : 'Skjul felter';
+    const iconEl = btnMetaToggle.querySelector('i');
+    if (iconEl) iconEl.setAttribute('data-feather', collapsed ? 'chevron-down' : 'chevron-up');
+    if (window.feather) feather.replace();
+  }
+  if (metaSection && btnMetaToggle) {
+    let savedMeta = null;
+    try { savedMeta = localStorage.getItem(META_COLLAPSED_KEY); } catch (e) {}
+    const initialCollapsed = savedMeta !== null ? savedMeta === 'true' : window.innerWidth <= 768;
+    applyMetaCollapsed(initialCollapsed);
+    btnMetaToggle.addEventListener('click', () => {
+      const next = !metaSection.classList.contains('meta-collapsed');
+      applyMetaCollapsed(next);
+      try { localStorage.setItem(META_COLLAPSED_KEY, String(next)); } catch (e) {}
     });
   }
 

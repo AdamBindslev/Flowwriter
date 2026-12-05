@@ -776,12 +776,22 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  let toastTimer = null;
   function showToast(message, icon = 'check-circle') {
     if (!toast) return;
-    toast.innerHTML = `<i data-feather="${icon}"></i> <span>${message}</span>`;
+    const safeIcon = /^[a-z0-9-]+$/i.test(icon) ? icon : 'info';
+    toast.textContent = '';
+    const iconEl = document.createElement('i');
+    iconEl.setAttribute('data-feather', safeIcon);
+    const spanEl = document.createElement('span');
+    spanEl.textContent = String(message || '');
+    toast.appendChild(iconEl);
+    toast.appendChild(document.createTextNode(' '));
+    toast.appendChild(spanEl);
     if (window.feather) feather.replace();
     toast.classList.add('show');
-    setTimeout(() => {
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
       toast.classList.remove('show');
     }, 2800);
   }
@@ -828,11 +838,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (btnExportHtml) {
-    btnExportHtml.addEventListener('click', () => {
+    btnExportHtml.addEventListener('click', async () => {
       playKeyClickSound();
       if (exportDropdown) exportDropdown.classList.remove('open');
+      if (btnExportMenu) btnExportMenu.setAttribute('aria-expanded', 'false');
       if (Export) {
-        const filename = Export.exportHtml(docTitleInput.value, docCategoriesInput.value, editorTextarea.value, false);
+        const filename = await Export.exportHtml(docTitleInput.value, docCategoriesInput.value, editorTextarea.value, false);
         showToast(`HTML-fil gemt som: ${filename}`, 'code');
       }
     });
@@ -886,21 +897,32 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnExportMenu && exportDropdown) {
     btnExportMenu.addEventListener('click', (e) => {
       e.stopPropagation();
-      exportDropdown.classList.toggle('open');
+      const isOpen = exportDropdown.classList.toggle('open');
+      btnExportMenu.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     });
 
     document.addEventListener('click', (e) => {
       if (!exportDropdown.contains(e.target)) {
         exportDropdown.classList.remove('open');
+        btnExportMenu.setAttribute('aria-expanded', 'false');
       }
     });
   }
 
   // Clear Action
   if (btnClear) {
-    btnClear.addEventListener('click', () => {
+    btnClear.addEventListener('click', async () => {
       playKeyClickSound();
-      if (confirm('Vil du rydde papirarket?')) {
+      const confirmed = window.MDCore && window.MDCore.UI
+        ? await window.MDCore.UI.showConfirm({
+            title: 'Ryd papirark',
+            message: 'Er du sikker på, at du vil rydde papirarket?',
+            confirmLabel: 'Ryd papirark',
+            cancelLabel: 'Annuller',
+            danger: true
+          })
+        : false;
+      if (confirmed) {
         docTitleInput.value = '';
         docCategoriesInput.value = '';
         editorTextarea.value = '';
@@ -908,6 +930,53 @@ document.addEventListener('DOMContentLoaded', () => {
         renderPreview();
         showToast('Papir ryddet', 'trash-2');
       }
+    });
+  }
+
+  // Local Document Archive Drawer & Collapsible Mobile Metadata
+  if (window.MDCore && window.MDCore.UI) {
+    window.MDCore.UI.initDocumentsDrawer({
+      triggerBtnId: 'btnDocsDrawer',
+      getFields: () => ({
+        title: docTitleInput ? docTitleInput.value : '',
+        categories: docCategoriesInput ? docCategoriesInput.value : '',
+        body: editorTextarea ? editorTextarea.value : ''
+      }),
+      setFields: (doc) => {
+        if (docTitleInput) docTitleInput.value = doc.title || '';
+        if (docCategoriesInput) docCategoriesInput.value = doc.categories || '';
+        if (editorTextarea) editorTextarea.value = doc.body || '';
+      },
+      onDocumentChanged: () => {
+        renderPreview();
+        updateToolbarStates();
+      },
+      showToast
+    });
+  }
+
+  const metaSection = document.getElementById('metaSection');
+  const btnMetaToggle = document.getElementById('btnMetaToggle');
+  const META_COLLAPSED_KEY = 'md_writer_meta_collapsed';
+  function applyMetaCollapsed(collapsed) {
+    if (!metaSection || !btnMetaToggle) return;
+    metaSection.classList.toggle('meta-collapsed', collapsed);
+    btnMetaToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    const labelSpan = btnMetaToggle.querySelector('span');
+    if (labelSpan) labelSpan.textContent = collapsed ? 'Vis titel/metadata' : 'Skjul felter';
+    const iconEl = btnMetaToggle.querySelector('i');
+    if (iconEl) iconEl.setAttribute('data-feather', collapsed ? 'chevron-down' : 'chevron-up');
+    if (window.feather) feather.replace();
+  }
+  if (metaSection && btnMetaToggle) {
+    let savedMeta = null;
+    try { savedMeta = localStorage.getItem(META_COLLAPSED_KEY); } catch (e) {}
+    const initialCollapsed = savedMeta !== null ? savedMeta === 'true' : window.innerWidth <= 768;
+    applyMetaCollapsed(initialCollapsed);
+    btnMetaToggle.addEventListener('click', () => {
+      const next = !metaSection.classList.contains('meta-collapsed');
+      applyMetaCollapsed(next);
+      try { localStorage.setItem(META_COLLAPSED_KEY, String(next)); } catch (e) {}
     });
   }
 

@@ -36,11 +36,45 @@
   }
 
   /**
+   * Convert Markdown text to clean plain text (strips Markdown formatting syntax)
+   */
+  function markdownToPlainText(md = '') {
+    if (!md) return '';
+    return String(md)
+      .replace(/\r\n/g, '\n')
+      // Remove fenced code block delimiters (keep inner content)
+      .replace(/^```[^\n]*\n([\s\S]*?)^```\s*$/gm, '$1')
+      // Images: ![alt](url) -> [alt]
+      .replace(/!\[([^\]]*)\]\([^)]+\)/g, (_, alt) => (alt ? `[${alt}]` : ''))
+      // Links: [text](url) -> text (url)
+      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1 ($2)')
+      // Headings: # Heading -> Heading
+      .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+      // Horizontal rules
+      .replace(/^\s*([-*_])(?:\s*\1){2,}\s*$/gm, '')
+      // Blockquotes
+      .replace(/^\s{0,3}(?:>\s?)+/gm, '')
+      // Task list checkboxes
+      .replace(/^(\s*)[-*+]\s+\[([ xX])\]\s+/gm, (_, indent, mark) => `${indent}${mark.toLowerCase() === 'x' ? '[x]' : '[ ]'} `)
+      // Bold / italic / strikethrough / inline code
+      .replace(/\*\*([\s\S]+?)\*\*/g, '$1')
+      .replace(/__([\s\S]+?)__/g, '$1')
+      .replace(/~~([\s\S]+?)~~/g, '$1')
+      .replace(/\*([^*\n]+)\*/g, '$1')
+      .replace(/_([^_\n]+)_/g, '$1')
+      .replace(/`([^`\n]+)`/g, '$1')
+      // Collapse excessive blank lines
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+
+  /**
    * Export as Plain Text (.txt)
    */
   function exportTxt(title, categories, body) {
     const Storage = window.MDCore.Storage;
-    const content = Storage ? Storage.generateFullMarkdown(title, categories, body) : `${title}\n${categories}\n${body}`;
+    const fullMd = Storage ? Storage.generateFullMarkdown(title, categories, body) : `${title}\n${categories}\n${body}`;
+    const content = markdownToPlainText(fullMd);
     const filename = Storage ? Storage.getExportFilename(title, 'txt') : 'dokument.txt';
 
     downloadBlob(content, filename, 'text/plain;charset=utf-8;');
@@ -61,13 +95,35 @@
   }
 
   /**
-   * Export as a standalone HTML document (.html)
+   * Export as a standalone HTML document (.html) with rendered Mermaid diagrams
    */
-  function exportHtml(title, categories, body, isDark = false) {
+  async function exportHtml(title, categories, body, isDark = false) {
     const Storage = window.MDCore.Storage;
     const Markdown = window.MDCore.Markdown;
     const fullMd = Storage ? Storage.generateFullMarkdown(title, categories, body) : `${title}\n${categories}\n${body}`;
-    const parsedContent = Markdown ? Markdown.parseToHtml(fullMd, { showReturnSymbols: false }) : fullMd;
+    let parsedContent = Markdown ? Markdown.parseToHtml(fullMd, { showReturnSymbols: false }) : escapeHtml(fullMd);
+
+    // Render Mermaid diagrams to inline SVG if present in document
+    if (Markdown && typeof Markdown.renderMermaid === 'function' && typeof document !== 'undefined' && document.body && /```mermaid/i.test(fullMd)) {
+      const tempContainer = document.createElement('div');
+      tempContainer.style.position = 'fixed';
+      tempContainer.style.left = '-99999px';
+      tempContainer.style.top = '-99999px';
+      tempContainer.style.visibility = 'hidden';
+      tempContainer.innerHTML = parsedContent;
+      document.body.appendChild(tempContainer);
+      try {
+        await Markdown.renderMermaid(tempContainer, isDark);
+        parsedContent = tempContainer.innerHTML;
+      } catch (e) {
+        console.warn('Mermaid HTML export fallback:', e);
+      } finally {
+        if (tempContainer.parentNode) {
+          tempContainer.parentNode.removeChild(tempContainer);
+        }
+      }
+    }
+
     const docTitle = (title || 'Dokument').trim();
     const filename = Storage ? Storage.getExportFilename(title, 'html') : 'dokument.html';
 
@@ -127,6 +183,8 @@
       background-color: ${isDark ? '#2d2d2d' : '#f9fafb'};
     }
     img { max-width: 100%; height: auto; border-radius: 6px; }
+    .mermaid { text-align: center; margin: 1.5em 0; }
+    .mermaid svg { max-width: 100%; height: auto; }
   </style>
 </head>
 <body>
@@ -182,6 +240,7 @@
 
   window.MDCore.Export = {
     downloadBlob,
+    markdownToPlainText,
     exportMarkdown,
     exportTxt,
     exportHtml,
