@@ -44,7 +44,7 @@
           <div class="tw-logo-key"><i data-feather="edit-3"></i></div>
           <div class="tw-brand-info">
             <h1>FLOWSCRIBE <span class="tw-badge">SKRIVEMASKINE</span></h1>
-            <span class="tw-sub">Klassisk Mekanisk Tekstbehandler • v2.5.0</span>
+            <span class="tw-sub">Klassisk Mekanisk Tekstbehandler • v2.5.1</span>
           </div>
         </div>
 
@@ -165,6 +165,12 @@
         <!-- Dedicated Action & Focus Timer Row (Never overlaps formatting) -->
         <div class="tw-actions-row">
           <div class="tw-actions-left">
+            <button type="button" data-open-docs class="tw-key tw-key-action tw-key-sample" title="Åbn lokalt dokumentarkiv" aria-label="Åbn lokalt dokumentarkiv">
+              <i data-feather="folder"></i> <span class="tw-key-label">Arkiv (<span class="js-docs-count">1</span>)</span>
+            </button>
+            <button type="button" id="btnNewDocQuick" class="tw-key tw-key-action" title="Opret nyt dokument (gemmer nuværende i arkivet)" aria-label="Opret nyt dokument">
+              <i data-feather="file-plus"></i> <span class="tw-key-label">Ny</span>
+            </button>
             <button class="tw-key tw-key-action tw-key-copy" id="btnCopyMd" title="Kopier Markdown til udklipsholder">
               <i data-feather="copy"></i> <span class="tw-key-label">Kopier MD</span>
             </button>

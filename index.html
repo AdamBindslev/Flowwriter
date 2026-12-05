@@ -43,7 +43,7 @@
           <div class="logo-icon"><i data-feather="edit-3"></i></div>
           <div class="brand-text">
             <h1>Flowscribe</h1>
-            <span class="subtitle">Markdown Editor & Eksportør • v2.5.0</span>
+            <span class="subtitle">Markdown Editor & Eksportør • v2.5.1</span>
           </div>
         </div>
 
@@ -201,6 +201,12 @@
       <!-- Dedicated Action & Timer Row (Never overlaps formatting) -->
       <div class="toolbar-actions-row">
         <div class="toolbar-actions-left">
+          <button type="button" data-open-docs class="tb-btn tb-action" title="Åbn lokalt dokumentarkiv" aria-label="Åbn lokalt dokumentarkiv">
+            <i data-feather="folder"></i> <span class="tb-btn-text">Arkiv (<span class="js-docs-count">1</span>)</span>
+          </button>
+          <button type="button" id="btnNewDocQuick" class="tb-btn tb-action" title="Opret nyt dokument (gemmer nuværende i arkivet)" aria-label="Opret nyt dokument">
+            <i data-feather="file-plus"></i> <span class="tb-btn-text">Ny</span>
+          </button>
           <button type="button" id="btnCopyMd" class="tb-btn tb-action" title="Kopier ren MD til udklipsholder">
             <i data-feather="copy"></i> <span class="tb-btn-text">Kopier MD</span>
           </button>

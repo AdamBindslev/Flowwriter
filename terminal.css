@@ -1770,11 +1770,14 @@ kbd {
    ========================================================================== */
 button:focus-visible,
 a:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
 [tabindex]:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
+}
+
+.term-textarea:focus-visible,
+.term-input:focus-visible {
+  outline: none;
 }
 
 .meta-mobile-bar {

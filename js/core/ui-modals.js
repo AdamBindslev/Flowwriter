@@ -239,12 +239,20 @@
       }
     }
 
+    function syncCountBadges() {
+      const total = Storage.listDocuments().length;
+      countBadge.textContent = String(total);
+      document.querySelectorAll('.js-docs-count').forEach((el) => {
+        el.textContent = String(total);
+      });
+    }
+
     function renderList() {
       const docs = Storage.listDocuments();
       const activeId = Storage.getActiveDocumentId();
       const query = (searchInput.value || '').trim().toLowerCase();
 
-      countBadge.textContent = String(docs.length);
+      syncCountBadges();
 
       const filtered = query
         ? docs.filter(d =>
@@ -369,16 +377,7 @@
       lastFocus = null;
     }
 
-    if (triggerBtn) {
-      triggerBtn.addEventListener('click', openDrawer);
-    }
-    closeBtn.addEventListener('click', closeDrawer);
-    drawerBackdrop.addEventListener('click', (e) => {
-      if (e.target === drawerBackdrop) closeDrawer();
-    });
-    searchInput.addEventListener('input', renderList);
-
-    newBtn.addEventListener('click', () => {
+    function createNewDocument(closeAfter = true) {
       persistCurrentFields();
       const created = Storage.createDocument({ title: '', categories: '', body: '' });
       if (typeof setFields === 'function') {
@@ -387,13 +386,31 @@
       if (typeof onDocumentChanged === 'function') {
         onDocumentChanged();
       }
-      closeDrawer();
+      syncCountBadges();
+      if (closeAfter) closeDrawer();
       const titleEl = document.getElementById('docTitle');
       if (titleEl) titleEl.focus();
       if (typeof showToast === 'function') {
         showToast('Nyt dokument oprettet', 'file-plus');
       }
+    }
+
+    document.querySelectorAll(`#${triggerBtnId}, [data-open-docs]`).forEach((btn) => {
+      btn.addEventListener('click', openDrawer);
     });
+    const quickNewBtn = document.getElementById('btnNewDocQuick');
+    if (quickNewBtn) {
+      quickNewBtn.addEventListener('click', () => createNewDocument(false));
+    }
+    closeBtn.addEventListener('click', closeDrawer);
+    drawerBackdrop.addEventListener('click', (e) => {
+      if (e.target === drawerBackdrop) closeDrawer();
+    });
+    searchInput.addEventListener('input', renderList);
+
+    newBtn.addEventListener('click', () => createNewDocument(true));
+
+    syncCountBadges();
 
     return {
       open: openDrawer,

@@ -1,10 +1,10 @@
 /**
  * Flowscribe Service Worker
- * Version: 2.5.0
+ * Version: 2.5.1
  * Provides offline caching and fast startup for Flowscribe PWA
  */
 
-const CACHE_NAME = 'flowscribe-v2.5.0';
+const CACHE_NAME = 'flowscribe-v2.5.1';
 
 const PRECACHE_ASSETS = [
   './',
@@ -46,12 +46,12 @@ const PRECACHE_ASSETS = [
   './manifest.json'
 ];
 
-// Install: Cache all core assets
+// Install: Cache all core assets bypassing browser HTTP disk cache
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => {
-        return cache.addAll(PRECACHE_ASSETS);
+        return cache.addAll(PRECACHE_ASSETS.map((assetUrl) => new Request(assetUrl, { cache: 'reload' })));
       })
       .then(() => self.skipWaiting())
   );
@@ -70,7 +70,7 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Fetch: Stale-While-Revalidate strategy for offline reliability
+// Fetch: Network-First for HTML navigation, Stale-While-Revalidate for subresources
 self.addEventListener('fetch', (event) => {
   // Only handle GET requests
   if (event.request.method !== 'GET') return;
@@ -79,6 +79,38 @@ self.addEventListener('fetch', (event) => {
 
   // Ignore cross-origin non-cacheable schemes (like chrome-extension://)
   if (!url.protocol.startsWith('http')) return;
+
+  const isHtmlRequest = event.request.mode === 'navigate' ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('/');
+
+  if (isHtmlRequest) {
+    event.respondWith(
+      fetch(event.request, { cache: 'no-cache' })
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+            const responseToCache = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseToCache);
+            });
+          }
+          return networkResponse;
+        })
+        .catch(() => {
+          return caches.match(event.request).then((cached) => {
+            if (cached) return cached;
+            if (url.pathname.endsWith('/terminal.html') || url.pathname.endsWith('terminal.html')) {
+              return caches.match('./terminal.html');
+            }
+            if (url.pathname.endsWith('/skrivemaskine.html') || url.pathname.endsWith('skrivemaskine.html')) {
+              return caches.match('./skrivemaskine.html');
+            }
+            return caches.match('./index.html');
+          });
+        })
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
@@ -93,18 +125,7 @@ self.addEventListener('fetch', (event) => {
           }
           return networkResponse;
         })
-        .catch(() => {
-          // If offline and requesting navigation, fallback to specific page cache
-          if (event.request.mode === 'navigate') {
-            if (url.pathname.endsWith('/terminal.html') || url.pathname.endsWith('terminal.html')) {
-              return caches.match('./terminal.html');
-            }
-            if (url.pathname.endsWith('/skrivemaskine.html') || url.pathname.endsWith('skrivemaskine.html')) {
-              return caches.match('./skrivemaskine.html');
-            }
-            return caches.match('./index.html');
-          }
-        });
+        .catch(() => cachedResponse);
 
       // Return cached response immediately if found, else wait for network
       return cachedResponse || fetchPromise;

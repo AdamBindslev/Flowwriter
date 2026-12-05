@@ -44,7 +44,7 @@
           <div class="term-logo-icon"><i data-feather="terminal"></i></div>
           <div class="term-brand-info">
             <h1>FLOWSCRIBE <span class="term-badge">CRT TERMINAL</span></h1>
-            <span class="term-sub">Retro Phosphor Tekstbehandler • v2.5.0</span>
+            <span class="term-sub">Retro Phosphor Tekstbehandler • v2.5.1</span>
           </div>
         </div>
 
@@ -201,6 +201,12 @@
             <!-- Dedicated Actions & Focus Timer Row (Never overlaps formatting) -->
             <div class="term-actions-row">
               <div class="term-actions-left">
+                <button type="button" data-open-docs class="term-key term-key-copy" title="Åbn lokalt dokumentarkiv" aria-label="Åbn lokalt dokumentarkiv">
+                  <i data-feather="folder"></i> <span class="term-key-label">ARKIV [<span class="js-docs-count">1</span>]</span>
+                </button>
+                <button type="button" id="btnNewDocQuick" class="term-key term-key-copy" title="Opret nyt dokument (gemmer nuværende i arkivet)" aria-label="Opret nyt dokument">
+                  <i data-feather="file-plus"></i> <span class="term-key-label">+ NY</span>
+                </button>
                 <button class="term-key term-key-copy" id="btnCopyMd" title="Kopier Markdown til udklipsholder">
                   <i data-feather="copy"></i> <span class="term-key-label">KOPIER REN MD</span>
                 </button>

@@ -6,9 +6,9 @@
 
 (function () {
   window.MDCore = window.MDCore || {};
-  window.MDCore.VERSION = '2.5.0';
+  window.MDCore.VERSION = '2.5.1';
 
-  console.log('%c🚀 Flowscribe Core v2.5.0 aktiv', 'background: #2563eb; color: #fff; padding: 4px 8px; border-radius: 4px; font-weight: bold;');
+  console.log('%c🚀 Flowscribe Core v2.5.1 aktiv', 'background: #2563eb; color: #fff; padding: 4px 8px; border-radius: 4px; font-weight: bold;');
 
   const DRAFT_KEY = 'md_writer_draft';
   const DOCS_KEY = 'md_writer_documents';
