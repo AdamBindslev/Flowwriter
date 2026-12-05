@@ -760,10 +760,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!metaSection || !btnMetaToggle) return;
     metaSection.classList.toggle('meta-collapsed', collapsed);
     btnMetaToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-    const labelSpan = btnMetaToggle.querySelector('span');
-    if (labelSpan) labelSpan.textContent = collapsed ? 'Vis titel/metadata' : 'Skjul felter';
-    const iconEl = btnMetaToggle.querySelector('i');
-    if (iconEl) iconEl.setAttribute('data-feather', collapsed ? 'chevron-down' : 'chevron-up');
+    btnMetaToggle.textContent = '';
+    const iconEl = document.createElement('i');
+    iconEl.setAttribute('data-feather', collapsed ? 'chevron-down' : 'chevron-up');
+    const labelSpan = document.createElement('span');
+    labelSpan.textContent = collapsed ? 'Vis titel/metadata' : 'Skjul felter';
+    btnMetaToggle.appendChild(iconEl);
+    btnMetaToggle.appendChild(document.createTextNode(' '));
+    btnMetaToggle.appendChild(labelSpan);
     if (window.feather) feather.replace();
   }
   if (metaSection && btnMetaToggle) {

@@ -1,10 +1,10 @@
 /**
  * Flowscribe Service Worker
- * Version: 2.5.1
+ * Version: 2.5.2
  * Provides offline caching and fast startup for Flowscribe PWA
  */
 
-const CACHE_NAME = 'flowscribe-v2.5.1';
+const CACHE_NAME = 'flowscribe-v2.5.2';
 
 const PRECACHE_ASSETS = [
   './',

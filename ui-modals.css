@@ -442,3 +442,9 @@ body.terminal-body .fs-btn-secondary {
   color: #33ff66;
   border-color: #1f7a38;
 }
+
+@media (max-width: 480px) {
+  .fs-drawer-panel {
+    max-width: 92vw;
+  }
+}

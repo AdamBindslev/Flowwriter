@@ -43,7 +43,7 @@
           <div class="logo-icon"><i data-feather="edit-3"></i></div>
           <div class="brand-text">
             <h1>Flowscribe</h1>
-            <span class="subtitle">Markdown Editor & Eksportør • v2.5.1</span>
+            <span class="subtitle">Markdown Editor & Eksportør • v2.5.2</span>
           </div>
         </div>
 
@@ -127,6 +127,11 @@
 
     <!-- Meta & Title Inputs Section -->
     <section class="meta-section" id="metaSection">
+      <div class="meta-mobile-bar">
+        <button type="button" id="btnMetaToggle" class="meta-toggle-btn" aria-expanded="true" aria-controls="metaGrid" title="Vis/skjul titel og metadata">
+          <i data-feather="chevron-up"></i> <span>Skjul felter</span>
+        </button>
+      </div>
       <div class="meta-grid" id="metaGrid">
         <div class="input-group title-group">
           <label for="docTitle">
@@ -154,9 +159,6 @@
         <span class="export-label"><i data-feather="file"></i> Filnavn ved eksport:</span>
         <code id="filenamePreview" class="filename-badge">260814 dokument.md</code>
         <span class="auto-save-indicator" id="saveIndicator" role="status" aria-live="polite"><i data-feather="file-text"></i> Tomt dokument</span>
-        <button type="button" id="btnMetaToggle" class="meta-toggle-btn" aria-expanded="true" aria-controls="metaGrid" title="Vis/skjul titel og metadata">
-          <i data-feather="chevron-up"></i> <span>Skjul felter</span>
-        </button>
       </div>
     </section>
 

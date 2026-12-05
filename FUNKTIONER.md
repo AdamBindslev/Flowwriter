@@ -1,6 +1,6 @@
 # 📄 Flowscribe — Funktions- & Funktionsbeskrivelse
 
-> **Flowscribe v2.5.1** — En moderne, distraktionsfri skriveplatform med tre unikke skrivemiljøer: Standard Markdown Editor, Mekanisk Skrivemaskine og Retro CRT Terminal. Fuldstændig offline-kompatibel (PWA), privatlivsbevidst og optimeret til fokuseret tekstproduktion.
+> **Flowscribe v2.5.2** — En moderne, distraktionsfri skriveplatform med tre unikke skrivemiljøer: Standard Markdown Editor, Mekanisk Skrivemaskine og Retro CRT Terminal. Fuldstændig offline-kompatibel (PWA), privatlivsbevidst og optimeret til fokuseret tekstproduktion.
 
 ---
 

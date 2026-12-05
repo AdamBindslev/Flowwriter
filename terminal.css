@@ -1448,6 +1448,7 @@ kbd {
   .term-hr-code,
   .selector-label,
   .term-v-divider,
+  #btnDocsDrawer,
   #btnShortcuts,
   #btnFullscreen {
     display: none !important;
@@ -1475,6 +1476,12 @@ kbd {
   .term-btn {
     padding: 3px 6px;
     font-size: 0.72rem;
+  }
+
+  #btnExportMenu {
+    padding: 3px 6px !important;
+    font-size: 0.7rem !important;
+    gap: 3px !important;
   }
 
   .theme-btn {
@@ -1533,8 +1540,13 @@ kbd {
   }
 
   .term-actions-row {
+    flex-wrap: wrap;
     gap: 4px;
     padding-top: 3px;
+  }
+
+  .term-actions-left {
+    gap: 4px;
   }
 
   .term-key {
@@ -1811,5 +1823,22 @@ a:focus-visible,
 
   .term-fields.meta-collapsed #metaGrid {
     display: none;
+  }
+
+  .term-fields.meta-collapsed + .term-divider {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  #btnCopyMd .term-key-label,
+  #btnClear .term-key-label {
+    display: none !important;
+  }
+}
+
+@media (max-width: 480px) {
+  #btnExportMenu .chevron {
+    display: none !important;
   }
 }

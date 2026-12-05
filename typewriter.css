@@ -1307,6 +1307,7 @@ body.is-typing .tw-meta-inputs:hover {
   .tw-sub,
   .tw-badge,
   .tw-v-divider,
+  #btnDocsDrawer,
   #btnShortcuts,
   #btnFullscreen {
     display: none !important;
@@ -1336,6 +1337,17 @@ body.is-typing .tw-meta-inputs:hover {
     font-size: 0.72rem;
   }
 
+  #btnExportMenu {
+    padding: 4px 7px !important;
+    font-size: 0.72rem !important;
+    gap: 4px !important;
+  }
+
+  .mode-tabs .tw-tab {
+    padding: 5px 8px;
+    font-size: 0.74rem;
+  }
+
   .typewriter-machine {
     flex: 1 1 auto;
     min-height: 0;
@@ -1345,21 +1357,24 @@ body.is-typing .tw-meta-inputs:hover {
     overflow: hidden;
   }
 
+  .paper-wrapper {
+    padding: 6px 6px 24px 6px;
+  }
+
   .paper-sheet {
-    padding: 10px 8px;
+    padding: 10px 12px 45vh 22px;
     margin: 0;
     width: 100%;
     max-width: 100%;
-    flex: 1 1 auto;
-    min-height: 0;
-    height: 100%;
+    min-height: 100%;
+    height: fit-content;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    overflow: visible;
   }
 
   .margin-line {
-    left: 8px;
+    left: 12px;
   }
 
   .paper-header-fields {
@@ -1412,8 +1427,13 @@ body.is-typing .tw-meta-inputs:hover {
   }
 
   .tw-actions-row {
+    flex-wrap: wrap;
     gap: 4px;
     padding-top: 3px;
+  }
+
+  .tw-actions-left {
+    gap: 4px;
   }
 
   .key-divider {
@@ -1894,7 +1914,39 @@ a:focus-visible,
     display: flex;
   }
 
+  .paper-header-fields.meta-collapsed {
+    margin-bottom: 0;
+  }
+
   .paper-header-fields.meta-collapsed #metaGrid {
     display: none;
+  }
+
+  .paper-header-fields.meta-collapsed + .paper-divider {
+    display: none;
+  }
+
+  .tw-textarea {
+    font-size: 16px;
+    line-height: 1.65;
+    min-height: 300px;
+  }
+
+  .tw-footer {
+    padding: 4px 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  #btnCopyMd .tw-key-label,
+  #btnClear .tw-key-label {
+    display: none !important;
+  }
+}
+
+@media (max-width: 480px) {
+  #btnExportMenu .chevron,
+  .odometer-label {
+    display: none !important;
   }
 }

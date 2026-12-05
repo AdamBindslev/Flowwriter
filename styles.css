@@ -1758,6 +1758,12 @@ a:focus-visible,
   outline: none;
 }
 
+.meta-mobile-bar {
+  display: none;
+  justify-content: flex-end;
+  margin-bottom: 4px;
+}
+
 .meta-toggle-btn {
   display: none;
   align-items: center;
@@ -1779,6 +1785,10 @@ a:focus-visible,
 }
 
 @media (max-width: 768px) {
+  .meta-mobile-bar {
+    display: flex;
+  }
+
   .meta-toggle-btn {
     display: inline-flex;
   }
@@ -1788,7 +1798,39 @@ a:focus-visible,
   }
 
   .meta-section.meta-collapsed {
-    padding-top: 0.45rem;
-    padding-bottom: 0.45rem;
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
+  }
+
+  #btnDocsDrawer {
+    display: none !important;
+  }
+
+  #btnExportMenu {
+    padding: 4px 7px !important;
+    font-size: 0.72rem !important;
+    gap: 4px !important;
+  }
+
+  .toolbar-actions-row {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .toolbar-actions-left {
+    gap: 4px;
+  }
+}
+
+@media (max-width: 640px) {
+  #btnCopyMd .tb-btn-text,
+  #btnClear .tb-btn-text {
+    display: none !important;
+  }
+}
+
+@media (max-width: 480px) {
+  #btnExportMenu .chevron {
+    display: none !important;
   }
 }
